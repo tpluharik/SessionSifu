@@ -1,11 +1,11 @@
 {
-  "version": "3.5.36",
+  "version": "3.5.37",
   "channel": "stable",
-  "issued_at": "2026-11-08T09:14:26Z",
-  "expires_at": "2026-12-23T09:14:26Z",
+  "issued_at": "2026-12-02T23:14:04Z",
+  "expires_at": "2027-01-16T23:14:04Z",
   "minimum_version": "3.5.35",
-  "size": 3841266,
-  "sha256": "c5b0814691f10529a9ffa74a82f18f4f24746fd144046f1a7d436e5870e4698a",
-  "notes": "Security update: patched portable dependencies, bounded Recall image decoding and complete dependency audits. Recovery data and restore scheduling are unchanged.",
-  "package_url": "https://raw.githubusercontent.com/tpluharik/SessionSifu/9d1cc93b6236aacc58fefadb011a34eb37424300/updates/sessionsifu_3.5.36_all.deb"
+  "size": 3843916,
+  "sha256": "38544932faa809e572e54837ff60988f1af02e6d9ca7143ca3e223aa3dd187be",
+  "notes": "SessionSifu 3.5.37 reduces GNOME main-loop blocking risks: no global settings flush on window creation, serialized background window saves, and no document-path filesystem probes during capture. Recovery records, LibreOffice ownership, restore-time validation and durable retry checkpoints are preserved. The reported freeze's exact cause remains unproven. Save work and log out/in normally to load updated integration; this update does not restart GNOME or disable other extensions.",
+  "package_url": "https://raw.githubusercontent.com/tpluharik/SessionSifu/9cef5bf887f8d1e28e821d8a545da656f5761e2a/updates/sessionsifu_3.5.37_all.deb"
 }
