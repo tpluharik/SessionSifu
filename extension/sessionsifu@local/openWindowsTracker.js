@@ -86,6 +86,8 @@ export const OpenWindowsTracker = class {
         this._runningSaveCancelableMap = new Map();
         this._windowsAboutToSaveSet = new Set();
         this._saveSessionByBatchTimeoutId = 0;
+        this._saveBatchInFlight = false;
+        this._destroyed = false;
         this._windowsWithSaveSignals = new WeakSet();
         this._windowSessionRecords = new WeakMap();
         this._closedWindows = new WeakSet();
@@ -274,7 +276,7 @@ export const OpenWindowsTracker = class {
     }
 
     _connectWindowSignalsToSaveSession(window) {
-        if (!window || this._windowsWithSaveSignals.has(window))
+        if (!window || UiHelper.ignoreWindows(window) || this._windowsWithSaveSignals.has(window))
             return;
         this._windowsWithSaveSignals.add(window);
         this._windowInterestingSignalsWhileSave.forEach(signal => {
@@ -327,6 +329,7 @@ export const OpenWindowsTracker = class {
 
     async _prepareToSaveWindowSession(window) {
         try {
+            if (this._destroyed || !window || UiHelper.ignoreWindows(window)) return;
             if (this._closedWindows?.has(window)) return;
             if (!RuntimeSafety.mayRestoreApplications())
                 return;
@@ -349,7 +352,7 @@ export const OpenWindowsTracker = class {
     }
 
     _saveWindowSessionPeriodically() {
-        if (!RuntimeSafety.mayRestoreApplications())
+        if (this._destroyed || this._saveBatchInFlight || !RuntimeSafety.mayRestoreApplications())
             return;
         // One-shot debounce: sleeping desktops should not wake twice a second.
         if (this._saveSessionByBatchTimeoutId)
@@ -379,11 +382,18 @@ export const OpenWindowsTracker = class {
                     this._runningSaveCancelableMap.set(window, cancellable);
                 });
 
+                // Only one batch may use the saver's mutable resolver at a time.
+                // Keep later events coalesced in the Set instead of cancelling
+                // and restarting writes every 500 ms on a busy desktop.
+                const batchCancellables = new Map(windows.map(window =>
+                    [window, this._runningSaveCancelableMap.get(window)]));
+                this._saveBatchInFlight = true;
                 this._saveSession.saveWindowsSessionAsync(
                     windows,
-                    this._runningSaveCancelableMap
+                    batchCancellables
                 ).then(sessionSaved => {
                     try {
+                        if (this._destroyed) return;
                         if (sessionSaved) {
                             for (const [success, metaWindow, baseDir, sessionName] of sessionSaved) {
                                 if (success) {
@@ -397,6 +407,11 @@ export const OpenWindowsTracker = class {
                 }).catch(error => {
                     this._log.error(error);
                 }).finally(() => {
+                    this._saveBatchInFlight = false;
+                    for (const [window, cancellable] of batchCancellables) {
+                        if (this._runningSaveCancelableMap.get(window) === cancellable)
+                            this._runningSaveCancelableMap.delete(window);
+                    }
                     // Changes that arrived while the asynchronous batch was
                     // being written need one more debounce pass.
                     if (this._summaryAboutToSave || this._windowsAboutToSaveSet.size)
@@ -578,6 +593,8 @@ export const OpenWindowsTracker = class {
     }
 
     _onWindowCreatedSaveOrUpdateWindowsMapping(display, metaWindow, userData) {
+        if (this._destroyed || !metaWindow || UiHelper.ignoreWindows(metaWindow))
+            return;
         const shellApp = this._windowTracker.get_window_app(metaWindow);
         if (!shellApp) {
             return;
@@ -632,7 +649,9 @@ export const OpenWindowsTracker = class {
 
         const newSavedWindowsMappingJsonStr = JSON.stringify(Array.from(savedWindowsMapping.entries()));
         this._settings.set_string('windows-mapping', newSavedWindowsMappingJsonStr);
-        Gio.Settings.sync();
+        // GSettings already queues this write. A synchronous global flush in a
+        // Shell window-created handler can block input/redraw on dconf or disk.
+        // Restore's durable crash/retry checkpoints deliberately stay separate.
 
     }
 
@@ -673,6 +692,7 @@ export const OpenWindowsTracker = class {
     }
 
     destroy() {
+        this._destroyed = true;
         this._cancelAllRunningSave();
         if (this._prepareShutdownId) {
             Gio.DBus.system.signal_unsubscribe(this._prepareShutdownId);

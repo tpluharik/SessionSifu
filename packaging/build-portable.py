@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PORTABLE = ROOT / "portable"
-VERSION = "3.5.36"
+VERSION = "3.5.37"
 
 
 def parse_args() -> argparse.Namespace:

@@ -85,17 +85,21 @@ when a target window closes midway through an asynchronous callback.
 1. Update the application version, extension metadata, D-Bus ping, Debian
    control metadata, build script, tests, README, NOTICE and changelog.
 2. Update the release note in `packaging/latest.json.in`.
-3. Run the final build with `SESSIONSIFU_UPDATE_SIGNING_KEY` pointing to the
-   offline Ed25519 private key; contributor/test builds omit it.
-4. Verify `updates/latest.json.sig` with the published public key and confirm
-   the manifest version, expiry, size and SHA-256.
-5. Commit source, matching package, manifest and signature together.
-6. After pushing, download the public `main` manifest, signature and package;
+3. Run local tests with in-memory settings and no signing key. Push reviewed
+   source, require successful CI, then tag the exact validated source commit.
+4. Verify the authoritative tag artifacts, checksums, provenance and hosted-build
+   attestations before preparing unsigned update indexes. Sign the reviewed
+   indexes separately; never expose a signing key to builds or tests.
+5. Commit the exact attested legacy package mirror, then publish all three
+   signed indexes and signatures together. Verify with the embedded public key
+   and confirm the version, expiry, size and SHA-256.
+6. After pushing, download the public `main` manifests, signatures and package;
    verify Ed25519, byte size and SHA-256 again. A successful local build alone
    does not prove that the public update path is coherent.
 
-Do not edit `updates/latest.json` by hand; the build generates it from the
-package bytes. Follow [docs/RELEASE_SECURITY.md](docs/RELEASE_SECURITY.md) for
+Generate indexes from verified CI artifacts with `packaging/prepare-update-manifest.py`;
+do not derive a release feed from an unrelated local rebuild. Follow
+[docs/RELEASE_SECURITY.md](docs/RELEASE_SECURITY.md) for
 key storage, rotation and compromise recovery.
 
 ## Compatibility changes

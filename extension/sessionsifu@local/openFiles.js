@@ -173,7 +173,7 @@ export function pathFromArgument(argument) {
     return argument.startsWith('/') ? argument : null;
 }
 
-export function commandLineFiles(commandLine) {
+export function commandLineFiles(commandLine, validateFiles = true) {
     if (!Array.isArray(commandLine))
         return [];
 
@@ -184,7 +184,7 @@ export function commandLineFiles(commandLine) {
             break;
         const path = pathFromArgument(argument);
         if (!isCandidatePath(path, true) || seen.has(path) ||
-            !isReadableRegularFile(path))
+            (validateFiles && !isReadableRegularFile(path)))
             continue;
         seen.add(path);
         result.push(path);
@@ -253,13 +253,15 @@ export const OpenFileResolver = class {
             this._recentFiles ??= loadRecentFiles();
             return documentFilesForWindow([
                 ...this._descriptorFilesByPid.get(pid),
-                ...commandLineFiles(commandLine),
+                ...commandLineFiles(commandLine, false),
                 ...this._recentFiles.map(item => item.path),
             ], windowTitle);
         }
         const candidates = [
             ...this._descriptorFilesByPid.get(pid),
-            ...commandLineFiles(commandLine),
+            // Capture candidates without stat/access probes: an argv can name
+            // a disconnected FUSE/NFS path. Restore validates files separately.
+            ...commandLineFiles(commandLine, false),
         ];
         if (typeof windowTitle === 'string' && windowTitle.length) {
             this._recentFiles ??= loadRecentFiles();

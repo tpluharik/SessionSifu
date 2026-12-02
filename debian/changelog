@@ -1,3 +1,12 @@
+sessionsifu (3.5.37-1~ppa1~resolute1) resolute; urgency=medium
+
+  * Remove blocking settings flushes from window creation.
+  * Serialize background saves and avoid document-mount probes during capture.
+  * Preserve recovery records, restore validation and durable retry checkpoints.
+  * Add event-storm and late-teardown responsiveness regressions.
+
+ -- Tomas Pluharik <tpluharik@gmail.com>  Wed, 02 Dec 2026 23:30:00 +0100
+
 sessionsifu (3.5.36-1~ppa1~resolute1) resolute; urgency=medium
 
   * Upgrade vulnerable Python runtime/build pins with hash-locked inputs.

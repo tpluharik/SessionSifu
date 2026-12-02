@@ -49,6 +49,36 @@ within one restoration. See [browser recovery](RESTORE_GUIDE.md#firefox-and-brow
 
 ## Wayland returns to a black screen while restoring a session
 
+### GNOME 51 remains running but stops responding
+
+An accessibility "unresponsive app" message and a Mutter D-Bus timeout establish
+an unresponsive Shell, not the responsible extension or a JavaScript spin loop.
+Keep this separate from a native crash (core dump) or whole-system lockup. A
+nearby transient window event is correlation, not evidence that its application
+caused the hang. Capture a live stack from a separate TTY/SSH session if possible;
+do not restart the Shell, signal processes, or retry restoration to reproduce it
+on a working desktop with unsaved data.
+
+The 3.5.37 responsiveness fix removes the synchronous settings flush from
+SessionSifu's window-created handler, filters infrastructure windows before
+tracking, serializes background window-save batches, releases their cancellation
+tokens on completion, and prevents late completions from restarting a disabled
+tracker. Background argv document discovery is metadata-only, so disconnected
+document mounts cannot block that path. Restore-time document validation and
+durable crash/retry checkpoints remain in place. These changes do not migrate,
+prune or rewrite recovery records, change capture intervals, or establish the
+cause of an observed freeze. Slow restore-time filesystem access remains a
+separate diagnostic consideration.
+
+If the journal also reports disposed search-result actors, temporarily disable
+optional Web Search Provider and Snapd Search Provider extensions individually
+and record their previous enabled state. This is reversible isolation, not a
+confirmed fix for a Shell hang. Installed-application search still works without
+these optional web/store providers. Do not blanket-disable unrelated extensions,
+delete old recovery records, or infer that all installed provider versions have
+the same upstream bug. A normal logout/login after saving work is needed to
+ensure replaced SessionSifu modules are loaded; do not hot-reload Wayland.
+
 SessionSifu 3.5.24 additionally suspends native Recall screenshots throughout
 restoration, waits briefly after display changes, rejects destroyed window
 actors and validates launch workspace indices. Late shutdown callbacks cannot

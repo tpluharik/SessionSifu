@@ -2,6 +2,20 @@
 
 All notable SessionSifu changes are documented here.
 
+## 3.5.37
+
+- Remove the synchronous global settings flush from the window-created handler;
+  filter non-restorable infrastructure before mapping, tracking or queueing.
+- Serialize background window-save batches and coalesce changes arriving during
+  writes. Keep cancellation tokens batch-owned, release completed references,
+  and prevent late completions from restarting a disabled tracker.
+- Discover argv document candidates without synchronous filesystem probes during
+  background capture. Restore-time validation, durable retry checkpoints,
+  LibreOffice ownership and all historical/manual recovery data remain intact.
+- Add a 10,000-event responsiveness regression and retain the existing recovery,
+  compositor, layout, security and package test gates. These changes address
+  blocking risks, not a proven root cause of the reported GNOME 51 hang.
+
 ## 3.5.36
 
 - Upgrade Pillow to 13.0.0, cryptography to 50.0.2 and setuptools to 84.1.0;

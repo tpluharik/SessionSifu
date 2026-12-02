@@ -9,7 +9,7 @@ project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 extension_dir="$project_dir/extension/sessionsifu@local"
 dist_dir="$project_dir/dist"
 updates_dir="$project_dir/updates"
-version="3.5.36"
+version="3.5.37"
 package="$dist_dir/sessionsifu_${version}_all.deb"
 stage=$(mktemp -d /tmp/sessionsifu-package.XXXXXX)
 trap 'rm -rf -- "$stage"' EXIT HUP INT TERM
@@ -34,6 +34,7 @@ gjs -m "$project_dir/tests/restore-safety-smoke.js"
 gjs -m "$project_dir/tests/recovery-archive-smoke.js" "$project_dir"
 node --experimental-vm-modules "$project_dir/tests/restore-queue-smoke.mjs"
 node --experimental-vm-modules "$project_dir/tests/window-tracker-lifecycle-smoke.mjs"
+node --experimental-vm-modules "$project_dir/tests/shell-responsiveness-smoke.mjs"
 node --experimental-vm-modules "$project_dir/tests/compositor-operations-smoke.mjs"
 node --experimental-vm-modules "$project_dir/tests/layout-restore-safety-smoke.mjs"
 node --experimental-vm-modules "$project_dir/tests/window-tiling-safety-smoke.mjs"
