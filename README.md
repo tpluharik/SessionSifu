@@ -21,7 +21,8 @@ busy-desktop save events into one serial queue, and avoids document-path probes
 on disconnected mounts during capture. Recovery data, restore validation and
 crash/retry checkpoints are preserved. These fixes reduce confirmed blocking
 risks; they do not establish the cause of an observed GNOME freeze. See
-[GNOME responsiveness](docs/TROUBLESHOOTING.md#gnome-51-remains-running-but-stops-responding).
+[GNOME responsiveness](docs/TROUBLESHOOTING.md#gnome-51-remains-running-but-stops-responding)
+and [release verification](docs/RELEASE_3.5.37_VERIFICATION.md).
 
 Version 3.5.37 supports Ubuntu 26.04/GNOME Shell 50 and Ubuntu 26.10/GNOME
 Shell 51. Version 3.5.37 combines the GNOME integration with an
