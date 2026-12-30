@@ -24,6 +24,10 @@ slow-app isolation; native desktop speed and stability are not guaranteed. See
 the [restore workflow](docs/RESTORE_GUIDE.md) and
 [release verification](docs/RELEASE_3.5.38_VERIFICATION.md).
 
+Publication status (30 December 2026): 3.5.38 is pushed source, not a published
+update. Its release audit is blocked by an existing Pillow dependency advisory;
+the stable release and signed update remain 3.5.37. See the verification record.
+
 It also retains 3.5.37's background-tracking safeguards, coalesces
 busy-desktop save events into one serial queue, and avoids document-path probes
 on disconnected mounts during capture. Recovery data, restore validation and

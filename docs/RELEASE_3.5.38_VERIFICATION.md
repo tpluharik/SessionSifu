@@ -37,9 +37,28 @@ portable backend and signed-metadata/package regressions. The initial sandboxed
 run could not bind the private test D-Bus socket; the permitted test-only rerun
 passed without using the host session bus or running a desktop restore.
 
-Publication is pending CI and authoritative artifact verification. Signed feed
-metadata must be derived from the exact attested tag artifacts, not a local
-rebuild. This record will be completed after public download verification.
+Implementation/source version 3.5.38 was committed and pushed to `main` as
+`1fd83004456400bfe72112eaad01de7f0fc2da34` on 30 December 2026.
+
+**Publication is blocked, not completed.** The
+[main preflight](https://github.com/tpluharik/SessionSifu/actions/runs/52735415539)
+passed Linux and Windows portable tests but failed the Linux and Windows
+dependency-audit jobs. The uploaded Linux report identifies the existing
+Pillow 13.0.0 pin and
+[GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9).
+The advisory was published on 22 December and lists affected versions through
+13.0.0 with no patched version. Other platform jobs were still queued when this
+blocker was recorded; no complete CI success is claimed.
+
+No tag, GitHub release or signed 3.5.38 update was created. The existing stable
+release/feed remains 3.5.37. No dependency audit suppression, package downgrade,
+custom dependency build or security-gate waiver was introduced. Resolving this
+separate dependency blocker requires a reviewed remediation decision before
+publication can resume.
+
+Signed feed metadata must eventually be derived from exact attested tag
+artifacts, not the successful local rebuild. Artifact/signature/public-download
+verification remains outstanding because no tag artifacts have been published.
 
 No live desktop restore, Shell restart, forced logout, local installation,
 recovery-data migration or user-data mutation is part of this release procedure.
