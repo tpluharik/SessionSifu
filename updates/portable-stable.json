@@ -1,75 +1,90 @@
 {
   "schema": 1,
   "channel": "stable",
-  "version": "3.5.37",
-  "issued_at": "2026-12-02T23:14:04Z",
-  "expires_at": "2027-01-16T23:14:04Z",
-  "source_commit": "30464c14fa470f4f0c31598cb382a458c8b8f61f",
+  "version": "3.5.38",
+  "issued_at": "2026-12-30T12:58:51Z",
+  "expires_at": "2027-02-13T12:58:51Z",
+  "source_commit": "9cf59efd568f1ede8eb72cf9042645159c826058",
   "artifacts": {
     "SHA256SUMS": {
-      "size": 1241,
-      "sha256": "f41842634f60abeb0cb31d1155fae5a4b69ae09afa8eb0462055f6305e871317",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SHA256SUMS"
+      "size": 1591,
+      "sha256": "14447cd1f380b5407c977bc6dd98dbbe8993998761f9b57532d9f95db3c33d70",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SHA256SUMS"
     },
-    "SessionSifu-3.5.37-GNOME-Debian.spdx.json": {
-      "size": 162862,
-      "sha256": "d41db134c687bbfda50544c60d07e0b08316af33218d7e397b6e0e4549c5528f",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-GNOME-Debian.spdx.json"
+    "SessionSifu-3.5.38-GNOME-Debian.spdx.json": {
+      "size": 163566,
+      "sha256": "3798d398eb1e7ad3d3b9a873bbdd6a3292b333d7af550d4a0d5eea8422a73614",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-GNOME-Debian.spdx.json"
     },
-    "SessionSifu-3.5.37-legacy-user-updates.tar.gz": {
+    "SessionSifu-3.5.38-legacy-user-updates.tar.gz": {
       "size": 56252985,
-      "sha256": "54ba608f4cd9dfd94430176fcc5ca1b7bebb89a87601335e2035cfa00fdfff96",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-legacy-user-updates.tar.gz"
+      "sha256": "c425cb6896829d8afb6b86aff8269cf73e3bea268b5bf1bad77c3cacfd1fa1bf",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-legacy-user-updates.tar.gz"
     },
-    "SessionSifu-3.5.37-linux-x64.spdx.json": {
-      "size": 278144,
-      "sha256": "592fb7cf62c2db77a381101ae8dae3562d3e009ccfdff0f5ee56eb03b740ecdd",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-linux-x64.spdx.json"
+    "SessionSifu-3.5.38-linux-x64.pillow-backport.json": {
+      "size": 682,
+      "sha256": "340c5130d2264ec2f526eaa348d9e25e8fa83cffc87174fa2a31364a0ae8c28b",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-linux-x64.pillow-backport.json"
     },
-    "SessionSifu-3.5.37-linux-x64.tar.gz": {
-      "size": 105343952,
-      "sha256": "2a39e25ec0ef18133e5c35ff80a43ac5bfeeb8389551e5b90dc69929fa00735c",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-linux-x64.tar.gz"
+    "SessionSifu-3.5.38-linux-x64.spdx.json": {
+      "size": 279801,
+      "sha256": "27b0ef73b96c2f18dab451b8f27bc01e2bc844e736586c9d97484b7946636a07",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-linux-x64.spdx.json"
     },
-    "SessionSifu-3.5.37-macos-arm64.spdx.json": {
-      "size": 232847,
-      "sha256": "acfff410d8f098b549417627356bffa2e9f262ed789f1201d79e384d9df639e8",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-macos-arm64.spdx.json"
+    "SessionSifu-3.5.38-linux-x64.tar.gz": {
+      "size": 105393569,
+      "sha256": "71e671ce45d8b0149d03205dc884799462f66ba6381f4e3849237090351c5fd7",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-linux-x64.tar.gz"
     },
-    "SessionSifu-3.5.37-macos-arm64.zip": {
-      "size": 131095863,
-      "sha256": "ada1501bdf785754c56d3dd42d9826a401f4be06e57b9d08d58d18f90a8a5e00",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-macos-arm64.zip"
+    "SessionSifu-3.5.38-macos-arm64.pillow-backport.json": {
+      "size": 682,
+      "sha256": "38c564f092a3819d36e20607ad74f38f4d4c4fc021628f86b88c4e0b48739815",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-macos-arm64.pillow-backport.json"
     },
-    "SessionSifu-3.5.37-macos-x64.spdx.json": {
-      "size": 232841,
-      "sha256": "dc09c0b73f92a442aa2d5c18ef0baecfc7c06b053ba1b75fed5a03d4c7477cd6",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-macos-x64.spdx.json"
+    "SessionSifu-3.5.38-macos-arm64.spdx.json": {
+      "size": 234513,
+      "sha256": "53ffe0837da5761079aeadbb430533d997b0835606ad521654fb0acb61dc8f8c",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-macos-arm64.spdx.json"
     },
-    "SessionSifu-3.5.37-macos-x64.zip": {
-      "size": 143215884,
-      "sha256": "24ca005865e19096e90942480b45fa6da769ca01d80bb27f18fe72aae6828a00",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-macos-x64.zip"
+    "SessionSifu-3.5.38-macos-arm64.zip": {
+      "size": 131442430,
+      "sha256": "62a87872aaec03978270448c45b9da5af77e5121ae1c4abb2afc2155f9866c08",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-macos-arm64.zip"
     },
-    "SessionSifu-3.5.37-marketplace-metadata.tar.gz": {
-      "size": 1062,
-      "sha256": "088c3108e97049d167b58b4ce579738d50138fceae451d7528a4012345a6ae0d",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37-marketplace-metadata.tar.gz"
+    "SessionSifu-3.5.38-macos-x64.pillow-backport.json": {
+      "size": 682,
+      "sha256": "e0d9ecde21f9e57e59844168d641bb9084656736661c7f389b09cb07c72d7c94",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-macos-x64.pillow-backport.json"
     },
-    "SessionSifu-3.5.37.provenance.json": {
-      "size": 1998,
-      "sha256": "572cbc94f27cf48cd1a8b99128fb5cbd186d28c39d305424c4a51fa8b8ed199b",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37.provenance.json"
+    "SessionSifu-3.5.38-macos-x64.spdx.json": {
+      "size": 234505,
+      "sha256": "6f4ea08aacdb69f36116fea2842d7192047ec52ab0c60ae0148edd4234a65384",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-macos-x64.spdx.json"
     },
-    "SessionSifu-3.5.37.spdx.json": {
+    "SessionSifu-3.5.38-macos-x64.zip": {
+      "size": 144664734,
+      "sha256": "90438653bc1a64a1c1eb22d485f01b37febfcba3ed6ed51a7d035fc85fb9f4fd",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-macos-x64.zip"
+    },
+    "SessionSifu-3.5.38-marketplace-metadata.tar.gz": {
+      "size": 1061,
+      "sha256": "2ff0d8282f0f7f64d3a55d218aa9ea7fdf63a1e7dbb32ee450a74d6290c2fe2f",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38-marketplace-metadata.tar.gz"
+    },
+    "SessionSifu-3.5.38.provenance.json": {
+      "size": 2549,
+      "sha256": "aad7813c5127072c99d3f596367696df1ea4463632aa089309ff2795287db85e",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38.provenance.json"
+    },
+    "SessionSifu-3.5.38.spdx.json": {
       "size": 4799,
-      "sha256": "37bafb96f78313cb7ba40696a9edc4054252c122c5ddb1bdfb1a0b9a5b8d621e",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/SessionSifu-3.5.37.spdx.json"
+      "sha256": "3f109f59ed017d8a6060ba69488c9f5b5b7999653db7bd1773434d4c9f434730",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/SessionSifu-3.5.38.spdx.json"
     },
-    "sessionsifu_3.5.37_all.deb": {
-      "size": 3843916,
-      "sha256": "38544932faa809e572e54837ff60988f1af02e6d9ca7143ca3e223aa3dd187be",
-      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.37/sessionsifu_3.5.37_all.deb"
+    "sessionsifu_3.5.38_all.deb": {
+      "size": 3848984,
+      "sha256": "a8abfa10be28e961d73876c14d9aa7bc384d6b23786b8869a9796b5cf314e887",
+      "url": "https://github.com/tpluharik/SessionSifu/releases/download/v3.5.38/sessionsifu_3.5.38_all.deb"
     }
   }
 }

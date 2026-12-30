@@ -1,11 +1,11 @@
 {
-  "version": "3.5.37",
+  "version": "3.5.38",
   "channel": "stable",
-  "issued_at": "2026-12-02T23:14:04Z",
-  "expires_at": "2027-01-16T23:14:04Z",
+  "issued_at": "2026-12-30T12:58:51Z",
+  "expires_at": "2027-02-13T12:58:51Z",
   "minimum_version": "2.5.0",
-  "size": 3843916,
-  "sha256": "38544932faa809e572e54837ff60988f1af02e6d9ca7143ca3e223aa3dd187be",
-  "notes": "SessionSifu 3.5.37 reduces GNOME main-loop blocking risks: no global settings flush on window creation, serialized background window saves, and no document-path filesystem probes during capture. Recovery records, LibreOffice ownership, restore-time validation and durable retry checkpoints are preserved. The reported freeze's exact cause remains unproven. Save work and log out/in normally to load updated integration; this update does not restart GNOME or disable other extensions.",
-  "package_url": "https://raw.githubusercontent.com/tpluharik/SessionSifu/9cef5bf887f8d1e28e821d8a545da656f5761e2a/updates/sessionsifu_3.5.37_all.deb"
+  "size": 3848984,
+  "sha256": "a8abfa10be28e961d73876c14d9aa7bc384d6b23786b8869a9796b5cf314e887",
+  "notes": "SessionSifu 3.5.38 opens GNOME restore applications first, then arranges ready windows serially. Existing launch spacing, crash checkpoints, LibreOffice deduplication and manual recovery records are preserved. Portable bundles carry a verified downstream Pillow math fix. Save work and log out/in normally to load updated GNOME integration; no desktop restart or live restore is triggered by upgrading.",
+  "package_url": "https://raw.githubusercontent.com/tpluharik/SessionSifu/74f35c8af72ad89f19e840bbe87caeda8ce01fac/updates/sessionsifu_3.5.38_all.deb"
 }
