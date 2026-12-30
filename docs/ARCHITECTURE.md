@@ -1,8 +1,17 @@
 # Architecture
 
-This document describes the 3.5.35 runtime and release layout. User-facing
+This document describes the 3.5.38 runtime and release layout. User-facing
 steps live in the [session restoration guide](RESTORE_GUIDE.md) and
 [Privacy Recall guide](RECALL_GUIDE.md).
+
+GNOME restoration uses a paced launch phase followed by readiness-driven,
+serialized window reconciliation. Native starts retain their eight-second floor;
+slow window readiness no longer blocks later launch requests. Indicator callbacks
+and reused-app placement share the launch-phase gate. Each record has independent
+readiness/layout deadlines and retains its recovery bytes until successful,
+unchanged-byte retirement. Restore ownership and activity span both phases;
+native operations still use the shared compositor queue and durable checkpoints.
+See [performance limits](PERFORMANCE.md#3538-launch-first-gnome-restoration).
 
 The 3.5.24 vault-key helper is packaged with both managers and copied by the
 user-local updater. It preserves key identity under process locking. Recall has

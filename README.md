@@ -16,16 +16,24 @@ SessionSifu preserves work continuity. **Save** named projects or automatic
 snapshots, **Resume** selected applications, documents and window layouts, and
 **Find** past context in an optional encrypted local visual timeline.
 
-Version 3.5.37 removes blocking work from background window tracking, coalesces
+Version 3.5.38 opens GNOME restore applications first, then arranges ready windows
+serially. One slow startup no longer blocks the remaining paced launches. The
+eight-second launch floor, settling, crash checkpoints, document deduplication
+and manual recovery records are preserved. Synthetic tests verify ordering and
+slow-app isolation; native desktop speed and stability are not guaranteed. See
+the [restore workflow](docs/RESTORE_GUIDE.md) and
+[release verification](docs/RELEASE_3.5.38_VERIFICATION.md).
+
+It also retains 3.5.37's background-tracking safeguards, coalesces
 busy-desktop save events into one serial queue, and avoids document-path probes
 on disconnected mounts during capture. Recovery data, restore validation and
 crash/retry checkpoints are preserved. These fixes reduce confirmed blocking
 risks; they do not establish the cause of an observed GNOME freeze. See
 [GNOME responsiveness](docs/TROUBLESHOOTING.md#gnome-51-remains-running-but-stops-responding)
-and [release verification](docs/RELEASE_3.5.37_VERIFICATION.md).
+and [3.5.37 verification](docs/RELEASE_3.5.37_VERIFICATION.md).
 
-Version 3.5.37 supports Ubuntu 26.04/GNOME Shell 50 and Ubuntu 26.10/GNOME
-Shell 51. Version 3.5.37 combines the GNOME integration with an
+Version 3.5.38 supports Ubuntu 26.04/GNOME Shell 50 and Ubuntu 26.10/GNOME
+Shell 51. Version 3.5.38 combines the GNOME integration with an
 encrypted, per-window OCR activity timeline across GNOME, Windows, macOS, KDE
 Plasma 6 and other Linux desktops. Czech and English OCR data ships with the
 installer and verified update. Recall previews support two-finger panning,
@@ -226,11 +234,11 @@ depend on the application's own crash-recovery behavior.
 
 ### GNOME 50/51 full integration
 
-Download `sessionsifu_3.5.37_all.deb` from the matching GitHub Release, or build it
+Download `sessionsifu_3.5.38_all.deb` from the matching GitHub Release, or build it
 locally, then install it with:
 
 ```sh
-sudo apt install ./sessionsifu_3.5.37_all.deb
+sudo apt install ./sessionsifu_3.5.38_all.deb
 ```
 
 The Ubuntu 26.04 PPA is active at `ppa:tpluharik77/sessionsifu` and its amd64
@@ -260,7 +268,7 @@ compatible GNOME release; SessionSifu never forces a desktop-shell upgrade.
 When installing from this checkout, use:
 
 ```sh
-sudo apt install ./dist/sessionsifu_3.5.37_all.deb
+sudo apt install ./dist/sessionsifu_3.5.38_all.deb
 ```
 
 After installation:
@@ -274,11 +282,11 @@ After installation:
 
 ### Windows, macOS, KDE and portable GNOME
 
-The 3.5.37 release workflow builds these self-contained portable artifacts:
+The 3.5.38 release workflow builds these self-contained portable artifacts:
 
-- `SessionSifu-3.5.37-macos-arm64.zip`;
-- `SessionSifu-3.5.37-macos-x64.zip`; and
-- `SessionSifu-3.5.37-linux-x64.tar.gz`.
+- `SessionSifu-3.5.38-macos-arm64.zip`;
+- `SessionSifu-3.5.38-macos-x64.zip`; and
+- `SessionSifu-3.5.38-linux-x64.tar.gz`.
 
 In 3.5.27, the Windows x64 build passed its tests, but its public archive was withheld
 because no production Authenticode certificate was available. SessionSifu does
@@ -462,7 +470,8 @@ required to load a replaced GNOME Shell extension on Wayland.
 The Debian package remains the supported initial installation method because it
 provides SessionSifu's runtime dependencies.
 
-The 3.5.37 stable update adds background-save responsiveness safeguards and
+The 3.5.38 stable update separates paced app startup from window placement and
+retains background-save responsiveness safeguards and
 retains distribution security hardening, conservative restore scheduling, paired tiling hardening,
 shutdown-record protection, LibreOffice window migration and the 3.5.28
 autostart duplicate-launch fix. Its
@@ -704,7 +713,7 @@ GSettings schema, D-Bus declarations, update parsing and static integration
 requirements. It produces:
 
 ```text
-dist/sessionsifu_3.5.37_all.deb
+dist/sessionsifu_3.5.38_all.deb
 updates/latest.json
 updates/latest.json.sig
 ```
@@ -762,7 +771,7 @@ Ubuntu/GNOME, KDE Plasma, Windows and macOS are especially welcome.
 - [Publishing and distribution](docs/PUBLISHING.md)
 - [Documentation index](docs/README.md)
 
-The current 3.5.37 release includes verified Czech and English fast Tesseract
+The current 3.5.38 release includes verified Czech and English fast Tesseract
 models in the Debian package, signed in-app update and portable artifacts. Mixed
 Czech/English desktop text therefore works without installing a separate
 language package, while recognition stays completely local. Recall search is

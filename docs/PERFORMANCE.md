@@ -1,5 +1,29 @@
 # Recall search performance
 
+## 3.5.38: launch-first GNOME restoration
+
+The paced launch phase no longer awaits each application's windows or layout.
+After launching, a readiness-driven reconciliation pass arranges windows through
+the existing serialized native queue. Slow/unavailable apps have independent
+deadlines and cannot block a ready app's placement. First-frame/shown/title
+callbacks and already-running app reuse obey the launch-phase gate.
+
+The eight-second launch floor, configured larger intervals, window settling and
+native-operation guards remain. No unbounded startup workers or parallel native
+layout operations are introduced. Each ready entry gets its first placement turn
+before its ten-second retry budget starts; a large ready backlog cannot expire
+without an initial attempt. Recovery data is retired only after placement and
+unchanged-byte validation, including command-launch records.
+
+In virtual time, a permanently STARTING first app launches at 0 seconds, the
+second app at 8 seconds, and the second app is arranged at 9 seconds. The first
+entry expires at 30 seconds with its record retained. This demonstrates removal
+of head-of-line readiness blocking, not a measured native startup speedup.
+Six reused windows take five seconds of entry spacing plus one shared settle
+second in the fixture. The historical 3.5.31 timings below describe that release.
+Native timing, multi-monitor startup load and long-term stability still require
+operator-controlled desktop validation. Portable restoration is unchanged.
+
 ## 3.5.33: avoid LibreOffice document replay
 
 GNOME restoration captures per-window document candidates and shares pending

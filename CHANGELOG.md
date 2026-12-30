@@ -2,6 +2,21 @@
 
 All notable SessionSifu changes are documented here.
 
+## 3.5.38
+
+- Start GNOME restore applications in a paced launch phase before arranging
+  windows. A slow app's readiness wait no longer delays subsequent launches.
+- Reconcile ready windows serially with independent readiness/layout deadlines;
+  defer shown/title/first-frame placement during startup, including reused apps.
+- Preserve the eight-second native launch floor, window settling, compositor
+  serialization, crash checkpoints, LibreOffice request deduplication and all
+  historical/manual recovery bytes. Unmatched records are never retired merely
+  because their launch request was accepted.
+- Add simulated launch/layout ordering, slow-app isolation, legacy child-PID
+  mapping, callback gating, cancellation and recovery regressions. Real desktop
+  latency and long-term GNOME stability remain unmeasured; no Shell restart or
+  automatic live restore is performed by this update.
+
 ## 3.5.37
 
 - Remove the synchronous global settings flush from the window-created handler;

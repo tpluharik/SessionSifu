@@ -166,7 +166,8 @@ class AwsIndicator extends PanelMenu.Button {
 
     async _restoreWindowOnce(metaWindow, savedWindowSessions) {
         if (this._isDestroyed || !this._moveSession ||
-            this._closingWindows.has(metaWindow))
+            this._closingWindows.has(metaWindow) ||
+            RestoreSession.restoreSessionObject.activeRestorer?._launchPhase)
             return false;
         if (this._restoredWindows.has(metaWindow))
             return true;
@@ -223,7 +224,8 @@ class AwsIndicator extends PanelMenu.Button {
             // A launch timeout, cancellation or a new restore invalidates old
             // shown/title callbacks. Never apply an earlier queue's layout.
             const isCurrent = () => {
-                if (this._isDestroyed || this._closingWindows.has(metaWindow))
+                if (this._isDestroyed || this._closingWindows.has(metaWindow) ||
+                    RestoreSession.restoreSessionObject.activeRestorer?._launchPhase)
                     return false;
                 const app = this._windowTracker?.get_window_app(metaWindow);
                 const mappings = RestoreSession.restoreSessionObject.restoringApps;

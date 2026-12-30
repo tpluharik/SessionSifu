@@ -264,7 +264,7 @@ export const RestoreSession = class {
             for (const {sessionConfig} of entries) {
                 if (!mayRestoreApplications() || this._destroyed)
                     return false;
-                this._progress(`Processing window ${++processed} of ${session_config_objects.length}…`);
+                this._progress(`Opening application for window ${++processed} of ${session_config_objects.length}…`);
                 const [handled, , deferred] = await this._restoreQueuedEntry(
                     sessionConfig, {deferLayout: true});
                 if (!handled && !deferred)
@@ -392,7 +392,7 @@ export const RestoreSession = class {
 
                 const groupEntries = planned.groups[groupIndex].entries;
                 this._registerRestoreEntries(groupEntries);
-                this._progress(`Processing application ${groupIndex + 1} of ${planned.groups.length}…`);
+                this._progress(`Opening application ${groupIndex + 1} of ${planned.groups.length}…`);
                 for (let entryIndex = 0; entryIndex < groupEntries.length; entryIndex++) {
                     if (!mayRestoreApplications() || this._destroyed)
                         return;
@@ -457,6 +457,7 @@ export const RestoreSession = class {
         this._retained = 0;
         this._timedOutApps = new Set();
         this._deferredLayouts = [];
+        this._launchPhase = true;
         this._lastLaunchStartedAt = null;
         this._restoredApps?.clear();
         this._launchedFilesByApp?.clear();
@@ -500,6 +501,7 @@ export const RestoreSession = class {
             for (const finish of this._pendingReadinessWaits ?? [])
                 finish(false);
             this._deferredLayouts = [];
+            this._launchPhase = false;
             restoreSessionObject.restoringApps?.clear();
             if (restoreSessionObject.activeRestorer === this)
                 restoreSessionObject.activeRestorer = null;
@@ -517,6 +519,15 @@ export const RestoreSession = class {
         if (this._destroyed || !mayRestoreApplications())
             return [false, false];
         const app = id ? this._defaultAppSystem.lookup_app(id) : null;
+        if (result[0] && deferLayout) {
+            // Launch acceptance is not window/layout completion. Do not wait
+            // for one app here: the remaining paced launches must proceed.
+            this._deferredLayouts.push({app, sessionConfig,
+                mappingKey: app ?? (Array.isArray(sessionConfig.cmd)
+                    ? this._cmdAppIdMap?.get(sessionConfig.cmd.join('\0')) : null),
+                readinessDeadline: GLib.get_monotonic_time() + 30 * 1000000});
+            return [false, result[1], true];
+        }
         if (result[0] && app) {
             const deadline = GLib.get_monotonic_time() + 30 * 1000000;
             while (app.get_state() !== Shell.AppState.RUNNING || !app.get_windows().length) {
@@ -542,10 +553,6 @@ export const RestoreSession = class {
                     () => !this._destroyed && mayRestoreApplications()) ||
                     sessionConfig.moved)
                     break;
-                if (deferLayout) {
-                    this._deferredLayouts.push({app, sessionConfig});
-                    return [false, result[1], true];
-                }
                 if (GLib.get_monotonic_time() >= layoutDeadline) {
                     this._log.warn(`Saved window layout did not become ready: ${id}; record retained`);
                     return [false, result[1]];
@@ -590,41 +597,96 @@ export const RestoreSession = class {
         }
     }
 
+    _mayArrangeWindows() {
+        return !this._launchPhase && !this._destroyed && mayRestoreApplications();
+    }
+
+    _deferredApplication(entry) {
+        if (entry.app)
+            return entry.app;
+        // Legacy command records have no desktop ID. Resolve only the child
+        // launched by this queue, never a saved/recycled PID from an old login.
+        const cmd = entry.sessionConfig.cmd;
+        const pid = Array.isArray(cmd) ? this._cmdAppIdMap?.get(cmd.join('\0')) : null;
+        if (!pid)
+            return null;
+        try {
+            entry.app = this._defaultAppSystem.get_running().find(app =>
+                app.get_windows().some(window => !window._aboutToClose && window.get_pid() === pid));
+        } catch (_error) {
+            // An app disappearing during discovery must not abort other apps.
+        }
+        return entry.app;
+    }
+
     async _reconcileDeferredLayouts(onHandled = async () => {}) {
         let pending = this._deferredLayouts ?? [];
-        const deadline = GLib.get_monotonic_time() + 10 * 1000000;
+        this._launchPhase = false;
+        this._progress('Arranging application windows…');
+        const started = GLib.get_monotonic_time();
+        for (const entry of pending)
+            entry.readinessDeadline ??= started + 30 * 1000000;
         while (pending.length && !this._destroyed && mayRestoreApplications()) {
             const remaining = [];
             for (const entry of pending) {
                 if (this._destroyed || !mayRestoreApplications())
                     return;
-                const {app, sessionConfig} = entry;
-                // Every later native attempt needs its own durable crash marker.
-                this._checkpointApplication(sessionConfig.desktop_file_id ?? '');
-                let running = false;
-                try { running = app.get_state() === Shell.AppState.RUNNING; } catch (_error) {}
-                const handled = sessionConfig.moved || (running &&
-                    await this._moveSession.moveWindowsByShellApp(app, [sessionConfig],
-                        () => this._checkpointApplication(sessionConfig.desktop_file_id ?? ''),
-                        () => !this._destroyed && mayRestoreApplications()));
+                const {sessionConfig} = entry;
+                const app = this._deferredApplication(entry);
+                let ready = false;
+                try {
+                    ready = app?.get_state() === Shell.AppState.RUNNING &&
+                        app.get_windows().some(window => !window._aboutToClose);
+                } catch (_error) {}
+                const now = GLib.get_monotonic_time();
+                let handled = sessionConfig.moved;
+                if (!handled && ready) {
+                    // Settle without blocking other ready apps. Readiness and
+                    // layout budgets belong to each entry, not one global app.
+                    entry.readyAt ??= now;
+                    if (now - entry.readyAt >= MIN_RESTORE_INTERVAL_MS * 1000) {
+                        // Queueing behind other ready windows must not consume
+                        // an entry's retry budget before its first attempt.
+                        entry.layoutDeadline ??= now + 10 * 1000000;
+                        if (now < entry.layoutDeadline)
+                            handled = await this._moveSession.moveWindowsByShellApp(app, [sessionConfig],
+                                () => this._checkpointApplication(sessionConfig.desktop_file_id ?? app.get_id?.() ?? ''),
+                                () => this._mayArrangeWindows());
+                    }
+                } else if (!ready && !entry.layoutDeadline) {
+                    delete entry.readyAt;
+                }
                 if (this._destroyed || !mayRestoreApplications())
                     return;
                 if (handled) {
                     this._markApplicationHandled(sessionConfig);
                     await onHandled(sessionConfig);
+                } else if (GLib.get_monotonic_time() >=
+                    (entry.layoutDeadline ?? (entry.readyAt !== undefined
+                        ? Infinity : entry.readinessDeadline))) {
+                    // Expiry removes only this entry. Its original recovery
+                    // data remains available and stale callbacks lose mapping.
+                    for (const key of new Set([app, entry.mappingKey])) {
+                        const mapping = restoreSessionObject.restoringApps.get(key);
+                        if (mapping) {
+                            mapping.saved_window_sessions = mapping.saved_window_sessions.filter(
+                                config => config !== sessionConfig);
+                            if (!mapping.saved_window_sessions.length)
+                                restoreSessionObject.restoringApps.delete(key);
+                        }
+                    }
+                    this._retained++;
+                    this._log.warn('Window readiness/layout deadline reached; recovery record retained');
                 } else {
                     remaining.push(entry);
                 }
             }
             pending = remaining;
-            if (!pending.length || GLib.get_monotonic_time() >= deadline)
+            if (!pending.length)
                 break;
-            if (!await this._waitForRestoreEvent(null, 1000, pending.map(entry => entry.app)))
+            if (!await this._waitForRestoreEvent(null, 1000, pending.map(entry => entry.app).filter(Boolean)))
                 return;
         }
-        this._retained += pending.length;
-        if (pending.length)
-            this._log.warn(`Saved window layouts did not become ready: ${pending.length} records retained`);
         this._deferredLayouts = [];
     }
 
@@ -864,7 +926,7 @@ export const RestoreSession = class {
                     // A running application may not create another window. Apply
                     // the saved state to its existing matching window instead of
                     // silently treating the record as restored.
-                    if (appWasStableRunning && restorableDocuments.length === 0) {
+                    if (this._mayArrangeWindows() && appWasStableRunning && restorableDocuments.length === 0) {
                         const movedExisting = await this._moveSession.moveWindowsByShellApp(
                             shell_app, [session_config_object],
                             () => this._checkpointApplication(desktop_file_id),

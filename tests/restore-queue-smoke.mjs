@@ -398,8 +398,8 @@ safe = false;
 assert.equal(await restorer._waitForRestoreEvent(signalledApp, 1000), false);
 safe = true;
 
-// Late layouts share one final retry budget, remain available to callbacks,
-// and are never retired on launch alone. Cancellation cannot finish the run.
+// Launch acceptance never waits for readiness or retires a record. Ready
+// layouts share elapsed retry time, with independent per-entry deadlines.
 ({restorer, state} = make());
 restorer._heldApplications = {};
 restorer._timedOutApps = new Set();
@@ -415,12 +415,12 @@ for (let i = 0; i < 5; i++) {
     assert.equal(result[0], false);
     assert.equal(result[2], true);
 }
-assert.equal(now, 5000000, 'Unmatched records must not each consume a ten-second retry');
+assert.equal(now, 0, 'Launch phase must not wait for readiness or attempt layout');
 const retryStarted = now;
 restorer._retained = 0;
 let retired = 0;
 await restorer._reconcileDeferredLayouts(async () => retired++);
-assert.equal(now - retryStarted, 10000000);
+assert.equal(now - retryStarted, 11000000, 'One-second settle plus ten-second layout budget');
 assert.equal(restorer._retained, 5);
 assert.equal(retired, 0);
 const lateConfig = {desktop_file_id: 'late.desktop', moved: true};
@@ -471,7 +471,7 @@ restorer._waitForRestoreEvent = async (_app, delay) => { now += delay * 1000; re
 now = 0;
 assert.equal(await restorer.restoreSessionFromFile('/named'), true);
 assert.deepEqual(order, [0, 2, 4, 1, 3, 5]);
-assert.equal(now, 5000000, 'Six already-running windows use five one-second gaps, not forty seconds');
+assert.equal(now, 6000000, 'Five one-second launch gaps plus one shared settle second');
 assert.equal(nativeLaunchTimes.length, 0);
 order.length = 0;
 appStates.set('a.desktop', 0); appStates.set('b.desktop', 0);
@@ -513,7 +513,7 @@ files = [0, 1, 2].map(index => ({index, get_path: () => `/state/late-${index}.js
 }));
 removed.length = 0;
 ({restorer, state} = make());
-const lateApp = {get_state: () => 2, get_windows: () => [],
+const lateApp = {get_state: () => 2, get_windows: () => [{}],
     get_app_info: () => ({should_show: () => true})};
 restorer._defaultAppSystem = {lookup_app: () => lateApp};
 let rewritten = false;
@@ -543,14 +543,160 @@ let releaseLate;
 restorer._heldApplications = {};
 restorer._deferredLayouts = [{app: lateApp, sessionConfig: {desktop_file_id: 'late.desktop'}}];
 restorer._moveSession = {moveWindowsByShellApp: () => new Promise(resolve => { releaseLate = resolve; }), destroy() {}};
+restorer._waitForRestoreEvent = async (_app, delay) => { now += delay * 1000; return safe; };
+restorer._checkpointApplication('late.desktop');
 let cancelledRetirements = 0;
 const cancelling = restorer._reconcileDeferredLayouts(async () => cancelledRetirements++);
-await Promise.resolve();
+for (let turn = 0; turn < 10 && !releaseLate; turn++) await Promise.resolve();
+assert.equal(typeof releaseLate, 'function', 'Ready entry must reach its native attempt');
 restorer.cancel();
 releaseLate(true);
 await cancelling;
 assert.equal(cancelledRetirements, 0);
+// The real mover invokes this immediately before native work; a cancelled
+// result cannot falsely clear whichever app owns the durable checkpoint.
 assert.equal(state.get('restore-active-application'), 'late.desktop');
+
+// Real launch-first pipeline: a STARTING app never holds the next launch for
+// its 30-second readiness budget. All native layouts follow the launch phase,
+// ready apps finish before the slow app expires, and checkpoints stay owned.
+({restorer, state} = make());
+const pipelineEvents = [];
+const pipelineStates = new Map([['slow.desktop', 0], ['fast.desktop', 0]]);
+const pipelineApps = new Map([...pipelineStates].map(([id]) => [id, {
+    get_id: () => id, get_name: () => id, get_state: () => pipelineStates.get(id),
+    get_windows: () => pipelineStates.get(id) === 2 ? [{}] : [],
+    get_app_info: () => ({}),
+    launch: () => {
+        assert.equal(restorer._launchPhase, true);
+        assert.equal(state.get('restore-active-application'), id);
+        pipelineEvents.push(['launch', id, now]);
+        pipelineStates.set(id, id === 'slow.desktop' ? 1 : 2);
+        return true;
+    },
+}]));
+Object.assign(restorer, {_restore_session_interval: 1000,
+    _restoredApps: new Map(), _launchedFilesByApp: new Map(), _cmdAppIdMap: new Map(),
+    _getProperGpuPref: () => 0,
+    _defaultAppSystem: {lookup_app: id => pipelineApps.get(id), get_running: () => []},
+    _moveSession: {moveWindowsByShellApp: async (app, configs, checkpoint, isCurrent) => {
+        assert.equal(restorer._launchPhase, false);
+        assert.equal(isCurrent(), true);
+        checkpoint();
+        assert.equal(state.get('restore-active-application'), app.get_id());
+        pipelineEvents.push(['layout', app.get_id(), now]);
+        configs[0].moved = true;
+        return true;
+    }},
+});
+restorer._loadSessionContents = async () => new TextEncoder().encode(JSON.stringify({
+    x_session_config_objects: [...pipelineStates.keys()].map(desktop_file_id => ({desktop_file_id})),
+}));
+restorer._waitBeforeNextRestore = async function (minimum = 1000, fixed = false) {
+    now += (fixed ? minimum : safety.namespace.remainingRestoreDelay(
+        Math.max(minimum, this._restore_session_interval), this._entryStartedAt, now)) * 1000;
+    return safe && !this._destroyed;
+};
+restorer._waitForRestoreEvent = async (_app, delay) => {
+    assert.equal(restoreSessionObject.activeRestorer, restorer);
+    assert.equal(restoreBusy, 1, 'Restore ownership covers the full two-phase lifecycle');
+    now += delay * 1000;
+    return safe && !restorer._destroyed;
+};
+now = 0;
+assert.equal(await restorer.restoreSessionFromFile('/two-phase'), true);
+assert.deepEqual(pipelineEvents, [
+    ['launch', 'slow.desktop', 0], ['launch', 'fast.desktop', 8000000],
+    ['layout', 'fast.desktop', 9000000],
+]);
+assert.equal(now, 30000000);
+assert.equal(restorer._retained, 1);
+assert.equal(restoreSessionObject.restoringApps.size, 0);
+assert.equal(restoreBusy, 0);
+
+// Legacy argv records resolve only a newly launched child. Expired PID maps
+// cannot apply late callbacks and no accepted command retires on launch alone.
+({restorer, state} = make());
+Object.assign(restorer, {_heldApplications: {}, _deferredLayouts: [], _retained: 0,
+    _timedOutApps: new Set(),
+    _cmdAppIdMap: new Map([['editor', 123]]),
+    _defaultAppSystem: {lookup_app: () => null, get_running: () => []},
+    _restoreOneSession: async () => [true, false],
+    _waitForRestoreEvent: async (_app, delay) => { now += delay * 1000; return true; },
+});
+const legacyRecord = {cmd: ['editor']};
+restoreSessionObject.restoringApps.set(123, {saved_window_sessions: [legacyRecord]});
+assert.equal((await restorer._restoreQueuedEntry(legacyRecord, {deferLayout: true}))[2], true);
+assert.equal(restorer._deferredLayouts[0].mappingKey, 123);
+await restorer._reconcileDeferredLayouts(() => assert.fail('Unmatched command must be retained'));
+assert.equal(restorer._retained, 1);
+assert.equal(restoreSessionObject.restoringApps.has(123), false);
+const childApp = {get_windows: () => [{get_pid: () => 123}]};
+restorer._defaultAppSystem.get_running = () => [childApp];
+assert.equal(restorer._deferredApplication({sessionConfig: legacyRecord}), childApp);
+assert.equal(restorer._deferredApplication({sessionConfig: {cmd: ['other'], pid: 123}}), null);
+
+// A large ready backlog gets an initial native turn for every entry. Other
+// windows cannot exhaust a record's layout budget before its first attempt.
+({restorer, state} = make());
+const backlogApp = {get_state: () => 2, get_windows: () => [{}]};
+let backlogHandled = 0;
+Object.assign(restorer, {_heldApplications: {}, _retained: 0,
+    _deferredLayouts: Array.from({length: 20}, () => ({app: backlogApp,
+        sessionConfig: {desktop_file_id: 'backlog.desktop'}})),
+    _moveSession: {moveWindowsByShellApp: async (_app, configs) => {
+        now += 2000000; configs[0].moved = true; return true;
+    }},
+    _waitForRestoreEvent: async (_app, delay) => { now += delay * 1000; return true; },
+});
+now = 0;
+await restorer._reconcileDeferredLayouts(async () => backlogHandled++);
+assert.equal(backlogHandled, 20);
+assert.equal(restorer._retained, 0);
+assert.equal(now, 41000000);
+
+// Exercise the real indicator callback gates, including an already queued
+// callback and revalidation at the native boundary, without a desktop session.
+const indicatorSource = new vm.SourceTextModule(await readFile(new URL('indicator.js', base), 'utf8'), {context});
+await indicatorSource.link(name => {
+    if (name === './restoreSession.js') return source;
+    if (name === './restoreSafety.js') return safety;
+    const exports = name === './recallActivity.js' ? {...stubs[name], recallActivity: {}}
+        : name === 'gi://GObject' ? {default: {registerClass: cls => cls}}
+        : name === 'resource:///org/gnome/shell/ui/panelMenu.js' ? {Button: class {}}
+        : stubs[name] ?? (name.startsWith('gi://') ? {default: {}} : {});
+    return new vm.SyntheticModule(Object.keys(exports), function () {
+        for (const [key, value] of Object.entries(exports)) this.setExport(key, value);
+    }, {context});
+});
+await indicatorSource.evaluate();
+const indicator = Object.assign(Object.create(indicatorSource.namespace.AwsIndicator.prototype), {
+    _closingWindows: new Set(), _restoredWindows: new Set(), _restoringWindows: new Map(),
+    _moveSession: {}, _windowRestoreQueue: Promise.resolve(), _lastWindowRestoreAt: 0,
+    _waitForWindowRestoreTurn: async () => true,
+});
+restoreSessionObject.activeRestorer = restorer;
+restorer._launchPhase = true;
+assert.equal(await indicator._restoreWindowOnce({}, []), false,
+    'Launch-phase first-frame/shown/title callbacks must not start a settle/layout operation');
+const callbackWindow = {get_pid: () => 123};
+const callbackSessions = [{}];
+restoreSessionObject.restoringApps.set(childApp, {saved_window_sessions: callbackSessions});
+indicator._windowTracker = {get_window_app: () => childApp};
+assert.equal(await indicator._enqueueWindowRestore(callbackWindow, callbackSessions, {
+    moveWindowByMetaWindow: () => assert.fail('Queued callback bypassed launch phase'),
+}), false);
+restorer._launchPhase = false;
+assert.equal(await indicator._enqueueWindowRestore(callbackWindow, callbackSessions, {
+    moveWindowByMetaWindow: async (_window, _sessions, isCurrent) => {
+        assert.equal(isCurrent(), true);
+        restorer._launchPhase = true;
+        assert.equal(isCurrent(), false, 'A stale callback must recheck the phase inside native work');
+        return false;
+    },
+}), false);
+restoreSessionObject.activeRestorer = null;
+restoreSessionObject.restoringApps.clear();
 console.log('Restore queue regressions passed');
 
 // LibreOffice ownership: process argv is not a list of currently open windows.

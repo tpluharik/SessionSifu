@@ -1,3 +1,11 @@
+sessionsifu (3.5.38-1~ppa1~resolute1) resolute; urgency=medium
+
+  * Separate paced application startup from serialized window arrangement.
+  * Keep independent readiness deadlines and preserve recovery and safety guards.
+  * Cover slow startups, late callbacks, cancellation and legacy PID mappings.
+
+ -- Tomas Pluharik <tpluharik@gmail.com>  Wed, 30 Dec 2026 12:00:00 +0100
+
 sessionsifu (3.5.37-1~ppa1~resolute1) resolute; urgency=medium
 
   * Remove blocking settings flushes from window creation.

@@ -1,6 +1,29 @@
 # Session restoration workflow
 
-This guide describes the restoration behavior shipped in SessionSifu 3.5.35.
+This guide describes the restoration behavior shipped in SessionSifu 3.5.38.
+
+### Launch first, arrange afterward (GNOME, 3.5.38)
+
+Named and previous-desktop restores first issue paced application/document
+requests. A slow app's window-readiness wait no longer blocks the next launch.
+Actual launches retain at least eight seconds of spacing (or a larger configured
+interval); reused windows retain entry pacing. This is not an all-at-once burst.
+
+After the launch phase, ready windows are arranged through the existing single
+compositor queue. First-frame/shown/title callbacks and reused-app shortcuts
+cannot move windows during startup. Each entry has a 30-second readiness budget
+from accepted launch, at least one second of observed app/window settling in the
+reconciliation pass, and ten seconds of layout retry from its first attempt.
+Other windows' initial turns do not consume its retry budget. Ready apps proceed
+without waiting for a slow or unavailable app; expired entries remain recoverable.
+
+Launch acceptance alone never consumes a previous-desktop record, including
+legacy command records. Manual archives, unchanged-byte retirement, LibreOffice
+ownership/request deduplication and durable crash checkpoints remain intact.
+The spinner covers both phases. Cancellation stops queued work, not apps already
+opened. No live restore, logout or Shell restart is triggered by upgrading.
+Virtual-time regressions demonstrate ordering, not real desktop speed or immunity
+to GNOME/driver hangs. Portable backends are unchanged.
 
 GNOME full integration supports Shell 50 and 51. On Ubuntu 26.10/GNOME 51,
 an existing enabled preference can coexist with cached incompatible metadata.

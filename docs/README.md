@@ -2,10 +2,12 @@
 
 - [3.5.24 stability/performance audit and recovery](STABILITY_AUDIT.md)
 
-This index describes the current 3.5.35 behavior. Start with the main
+This index describes the current 3.5.38 behavior. Start with the main
 [README](../README.md) for installation and compatibility.
 
 ## Using SessionSifu
+
+- [3.5.38 launch-first restore verification](RELEASE_3.5.38_VERIFICATION.md)
 
 - [Session restoration workflow](RESTORE_GUIDE.md) — named sessions,
   automatic history, previous-desktop recovery, restore preview and platform
