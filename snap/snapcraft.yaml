@@ -39,6 +39,12 @@ parts:
       cp "$CRAFT_PROJECT_DIR/packaging/runtime-requirements.lock" "$CRAFT_PART_SRC/requirements-release.lock"
     python-requirements:
       - requirements-release.lock
+    build-packages:
+      - build-essential
+      - python3.12-dev
+    override-build: |
+      craftctl default
+      "$CRAFT_PART_INSTALL/bin/python3" "$CRAFT_PROJECT_DIR/packaging/backport-pillow.py" --bootstrap --apply --prefix "$CRAFT_PART_INSTALL"
     stage-packages:
       # Classic snaps cannot use the interpreter from the core24 base. Bundle
       # Python explicitly so the launcher and virtual environment are portable.

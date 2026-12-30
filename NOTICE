@@ -23,3 +23,8 @@ official tesseract-ocr/tessdata_fast repository at revision
 tesseract-ocr/tessconfigs revision
 3decf1c8252ba6dbeef0bf908f4b0aab7f18d113. These resources are licensed under
 Apache-2.0; the license and exact checksums are included under ocr/.
+
+Portable/Snap builds carry a narrowly scoped Pillow 13.0.0 native ImageMath
+backport from upstream commit f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.
+Pillow's original license/attribution and all other wheel payload bytes remain
+unchanged. See docs/PILLOW_BACKPORT.md for downstream revision and verification.

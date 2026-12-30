@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import os
 import platform
 import re
@@ -41,6 +42,11 @@ def main() -> int:
     target = args.target or {"Windows": "windows", "Darwin": "macos"}.get(platform.system(), "linux")
     if importlib.util.find_spec("PyInstaller") is None:
         raise SystemExit("Install portable[gui,build] before building a desktop bundle")
+    # Fail before freezing an unpatched upstream wheel. Verification executes
+    # only synthetic pixels in a disposable child, never the build parent.
+    subprocess.run([sys.executable, str(ROOT / "packaging/backport-pillow.py")], check=True, timeout=25)
+    import PIL
+    pillow_receipt = Path(PIL.__file__).parent / "sessionsifu-backport.json"
     if target == "macos" and args.arch in {"x64", "x86_64"}:
         binding = importlib.util.find_spec("cryptography.hazmat.bindings._rust")
         linked = subprocess.check_output(["otool", "-L", binding.origin], text=True)
@@ -73,6 +79,8 @@ def main() -> int:
         f"{ROOT / 'app' / 'org.gnome.SessionSifu.svg'}{separator}app",
         "--add-data",
         f"{ROOT / 'ocr' / 'tessdata'}{separator}tessdata",
+        "--hidden-import", "PIL.ImageMath",
+        "--add-data", f"{pillow_receipt}{separator}PIL",
         "--distpath",
         str(work / "dist"),
         "--workpath",
@@ -90,6 +98,12 @@ def main() -> int:
                   built / ("SessionSifu.exe" if target == "windows" else "SessionSifu"))
     subprocess.run([str(executable), "--image-worker-smoke-test"],
                    check=True, timeout=30)
+    frozen_proof = work / "frozen-pillow-proof.json"
+    subprocess.run([str(executable), "--pillow-backport-smoke-test", str(frozen_proof)], check=True, timeout=30)
+    proof = json.loads(frozen_proof.read_text(encoding="utf-8"))
+    if proof.get("native_cases_passed") is not True or proof.get("frozen") is not True:
+        raise SystemExit("Frozen native backport verification did not complete")
+    shutil.copyfile(frozen_proof, output / f"SessionSifu-{VERSION}-{target}-{args.arch}.pillow-backport.json")
     if target == "linux":
         shutil.copy2(
             ROOT / "branding" / "sessionsifu-app-icon.png",

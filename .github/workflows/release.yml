@@ -31,11 +31,15 @@ jobs:
           python tests/test_dependency_inputs.py
       - name: Install isolated hash-locked auditor
         run: python -m pip install --require-hashes -r packaging/audit-requirements.lock
+      - name: Build and verify pinned downstream Pillow fix
+        run: python packaging/backport-pillow.py --bootstrap --apply
+      - name: Test fail-closed downstream audit policy
+        run: python tests/test_pillow_backport.py --native
       - name: Audit resolved release dependencies
-        run: python -m pip_audit -r packaging/requirements.lock --disable-pip --require-hashes --strict --desc off --format json --output dependency-audit.json
+        run: python packaging/audit-release.py --requirements packaging/requirements.lock --output dependency-audit.json
       - name: Audit resolved Snap runtime dependencies
         if: runner.os == 'Linux'
-        run: python -m pip_audit -r packaging/runtime-requirements.lock --disable-pip --require-hashes --strict --desc off --format json --output runtime-dependency-audit.json
+        run: python packaging/audit-release.py --requirements packaging/runtime-requirements.lock --output runtime-dependency-audit.json
       - name: Audit auditor dependencies
         run: python -m pip_audit -r packaging/audit-requirements.lock --disable-pip --require-hashes --strict --desc off --format json --output audit-tool-dependency-audit.json
       - name: Audit native source-build backends
@@ -45,7 +49,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dependency-audit-${{ matrix.os }}
-          path: "*dependency-audit.json"
+          path: "*dependency-audit*.json"
           if-no-files-found: warn
 
   portable-tests:
@@ -71,6 +75,10 @@ jobs:
           python -m pip install --require-hashes -r packaging/python-build-requirements.lock
           python -m pip install --no-build-isolation --require-hashes -r packaging/requirements.lock
           python -m pip install --no-deps --no-build-isolation ./portable
+      - name: Backport and verify Pillow native math fix
+        run: python packaging/backport-pillow.py --apply
+      - name: Test downstream Pillow backport regressions
+        run: python tests/test_pillow_backport.py --native
       - name: Verify native build configuration regressions
         run: python tests/test_native_build.py
       - name: Install Linux OCR test runtime
@@ -129,7 +137,10 @@ jobs:
           python -m pip install --require-hashes -r packaging/python-build-requirements.lock
           python -m pip install --no-build-isolation --require-hashes -r packaging/requirements.lock
           python -m pip install --no-deps --no-build-isolation ./portable
+      - name: Backport Pillow before freezing
+        run: python packaging/backport-pillow.py --apply
       - name: Build desktop bundle
+        # The builder refuses an unpatched environment and tests frozen bytes.
         run: python packaging/build-portable.py --target ${{ matrix.target }} --arch ${{ matrix.arch }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -155,6 +166,8 @@ jobs:
           python -m pip install --require-hashes -r packaging/python-build-requirements.lock
           python -m pip install --no-build-isolation --require-hashes -r packaging/requirements.lock
           python -m pip install --no-deps --no-build-isolation ./portable
+      - name: Backport Pillow before freezing
+        run: python packaging/backport-pillow.py --apply
       - name: Build Windows bundle
         run: python packaging/build-portable.py --target windows --arch x64
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

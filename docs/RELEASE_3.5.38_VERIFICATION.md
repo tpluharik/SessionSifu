@@ -40,7 +40,7 @@ passed without using the host session bus or running a desktop restore.
 Implementation/source version 3.5.38 was committed and pushed to `main` as
 `1fd83004456400bfe72112eaad01de7f0fc2da34` on 30 December 2026.
 
-**Publication is blocked, not completed.** The
+**Initial preflight was blocked, not published.** The
 [main preflight](https://github.com/tpluharik/SessionSifu/actions/runs/52735415539)
 passed Linux and Windows portable tests but failed the Linux and Windows
 dependency-audit jobs. The uploaded Linux report identifies the existing
@@ -53,8 +53,23 @@ blocker was recorded; no complete CI success is claimed.
 No tag, GitHub release or signed 3.5.38 update was created. The existing stable
 release/feed remains 3.5.37. No dependency audit suppression, package downgrade,
 custom dependency build or security-gate waiver was introduced. Resolving this
-separate dependency blocker requires a reviewed remediation decision before
-publication can resume.
+separate dependency blocker prompted explicit approval of a custom backport.
+
+## Approved downstream remediation, pending matrix validation
+
+The upstream repository identifies 13.1.0 as fixed, but no such package was on
+PyPI on 30 December. The approved [downstream backport](PILLOW_BACKPORT.md)
+rebuilds only the affected math extension from hash-verified 13.0.0 source and
+the merged upstream correction. Local native tests pass; all 139 other installed
+wheel files remained byte-identical. The full local Debian/regression suite
+also passes with the new fault-injection/policy tests.
+
+Strict release and runtime dependency audits retain the raw Pillow finding.
+Separate hash-bound reviews report that one exact finding as fixed downstream
+only after native verification; both local audits passed with zero unresolved
+findings. This is not a claim that upstream 13.0.0 has zero advisories. All other
+findings/tool errors, and absent/changed native proof, remain release-blocking.
+The matrix and frozen bundle checks must pass before any tag/signing/publication.
 
 Signed feed metadata must eventually be derived from exact attested tag
 artifacts, not the successful local rebuild. Artifact/signature/public-download

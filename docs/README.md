@@ -8,6 +8,7 @@ This index describes the current 3.5.38 behavior. Start with the main
 ## Using SessionSifu
 
 - [3.5.38 launch-first restore verification](RELEASE_3.5.38_VERIFICATION.md)
+- [Pillow downstream backport and audit evidence](PILLOW_BACKPORT.md)
 
 - [Session restoration workflow](RESTORE_GUIDE.md) — named sessions,
   automatic history, previous-desktop recovery, restore preview and platform

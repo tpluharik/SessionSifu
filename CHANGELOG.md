@@ -4,6 +4,11 @@ All notable SessionSifu changes are documented here.
 
 ## 3.5.38
 
+- Backport Pillow's merged ImageMath integer overflow fix to the pinned 13.0.0
+  math extension only. Preserve all wheel codecs/core files; verify source hashes,
+  native corner cases and frozen bundle bytes. Retain raw dependency findings
+  alongside fail-closed evidence of this single downstream fix; all unrelated
+  advisories and auditor/build-tool audit failures remain release-blocking.
 - Start GNOME restore applications in a paced launch phase before arranging
   windows. A slow app's readiness wait no longer delays subsequent launches.
 - Reconcile ready windows serially with independent readiness/layout deadlines;

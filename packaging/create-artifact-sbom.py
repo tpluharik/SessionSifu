@@ -36,6 +36,13 @@ def main():
                          'comment': 'Exact build-environment package; delivered files are enumerated separately.',
                          'externalRefs': [{'referenceCategory': 'PACKAGE-MANAGER', 'referenceType': 'purl',
                                            'referenceLocator': f"pkg:pypi/{dist.metadata.get('Name', 'unknown').lower()}@{dist.version}"}]})
+        if dist.metadata.get('Name', '').lower() == 'pillow':
+            receipt = Path(dist.locate_file('PIL/sessionsifu-backport.json'))
+            if receipt.is_file():
+                proof = json.loads(receipt.read_text())
+                packages[-1]['comment'] += (
+                    f" Downstream native math fix {proof['revision']}; upstream source {proof['source_sha256']}; "
+                    f"fix commit {proof['upstream_commit']}. Receipt and actual delivered bytes are inventoried separately.")
         relationships.append({'spdxElementId': identifier, 'relationshipType': 'BUILD_DEPENDENCY_OF',
                               'relatedSpdxElement': 'SPDXRef-SessionSifu'})
     files = []

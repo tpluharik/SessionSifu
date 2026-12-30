@@ -73,6 +73,12 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == "--pillow-backport-smoke-test":
+        from .pillow_backport import check
+        # Windowed Windows executables have no stdout. An explicit temporary
+        # output is reliable on every packaging runner; no user state is read.
+        Path(sys.argv[2]).write_text(json.dumps(check(), sort_keys=True) + "\n", encoding="utf-8")
+        return 0
     # Packaging smoke test: temporary synthetic pixels, no controller/user state.
     if sys.argv[1:] == ["--image-worker-smoke-test"]:
         import ssl

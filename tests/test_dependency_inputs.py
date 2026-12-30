@@ -36,7 +36,8 @@ class DependencyInputsTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         self.assertIn("needs: [dependency-audit, portable-bundles", workflow)
         self.assertIn("--disable-pip --require-hashes --strict", workflow)
-        self.assertIn('path: "*dependency-audit.json"', workflow)
+        self.assertIn('path: "*dependency-audit*.json"', workflow)
+        self.assertIn("python packaging/audit-release.py --requirements packaging/requirements.lock", workflow)
         for lock in ("requirements.lock", "runtime-requirements.lock", "audit-requirements.lock", "python-build-requirements.lock"):
             contents = (ROOT / "packaging" / lock).read_text()
             self.assertIn("--hash=sha256:", contents)
