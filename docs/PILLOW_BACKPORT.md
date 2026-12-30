@@ -47,7 +47,9 @@ package/version/advisory, and only after checking the actual native extension's
 hash-bound receipt and running upstream overflow cases in a disposable child.
 It writes a separate review with `fixed-downstream` status and a hash of the raw
 report. Missing proof, drift, skipped dependencies, tool errors, unknown findings
-or mismatched native bytes block release. Auditor/build-backend locks retain
+or mismatched native bytes block release. The raw report must cover every
+applicable exact input pin once; incomplete or duplicated coverage fails closed.
+Auditor/build-backend locks retain
 their unmodified strict audit commands. No blanket ignore flag is used.
 
 The original raw finding is not described as zero advisories. Successful policy

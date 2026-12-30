@@ -15,11 +15,30 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("pillow_backport_builder", ROOT / "packaging/backport-pillow.py")
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
+
+
+def validate_coverage(report, requirements):
+    """A partial/duplicated audit may not hide behind the one known finding."""
+    expected = set()
+    for line in requirements.read_text().splitlines():
+        if not line or line.startswith((" ", "#")):
+            continue
+        requirement = Requirement(line.removesuffix("\\").strip())
+        pins = list(requirement.specifier)
+        if len(pins) != 1 or pins[0].operator != "==":
+            raise ValueError("Every audit input must have one exact version pin")
+        if not requirement.marker or requirement.marker.evaluate():
+            expected.add((canonicalize_name(requirement.name), pins[0].version))
+    actual = [(canonicalize_name(item["name"]), item.get("version")) for item in report["dependencies"]]
+    if not expected or len(actual) != len(set(actual)) or set(actual) != expected:
+        raise ValueError("Raw audit does not cover every applicable locked dependency exactly once")
 
 
 def adjudicate(report, proof):
@@ -68,6 +87,7 @@ def main():
         raise RuntimeError("Strict dependency auditor failed")
     raw = args.output.read_bytes()
     report = json.loads(raw)
+    validate_coverage(report, args.requirements)
     fixed = adjudicate(report, proof)
     if result.returncode == 0 and fixed:
         raise RuntimeError("Raw audit findings disagree with auditor exit status")

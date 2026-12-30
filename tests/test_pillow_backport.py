@@ -89,6 +89,8 @@ class DownstreamBackportTests(unittest.TestCase):
         for code in (0, 1, 2):
             with tempfile.TemporaryDirectory() as directory:
                 output = Path(directory) / "dependency-audit.json"
+                lock = Path(directory) / "fixture.lock"
+                lock.write_text("pillow==13.0.0 \\\n    --hash=sha256:synthetic\n")
                 raw = report()
                 if code == 0:
                     raw["dependencies"][0]["vulns"] = []
@@ -100,7 +102,7 @@ class DownstreamBackportTests(unittest.TestCase):
                     return types.SimpleNamespace(returncode=code)
                 with mock.patch.object(builder, "verify", return_value=proof()), mock.patch.object(
                         audit.subprocess, "run", side_effect=run), mock.patch.object(sys, "argv", [
-                            "audit", "--requirements", "fake.lock", "--output", str(output)]):
+                            "audit", "--requirements", str(lock), "--output", str(output)]):
                     if code == 2:
                         with self.assertRaises(RuntimeError): audit.main()
                     else:
@@ -110,6 +112,19 @@ class DownstreamBackportTests(unittest.TestCase):
                         self.assertEqual(review["raw_audit_sha256"], hashlib.sha256(output.read_bytes()).hexdigest())
                         self.assertEqual(len(review["downstream_fixed"]), code)
                         self.assertEqual(review["unresolved"], [])
+
+    def test_partial_duplicate_or_unpinned_audits_cannot_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            lock = Path(directory) / "fixture.lock"
+            lock.write_text('pillow==13.0.0\nother==1\nabsent==1; python_version < "1"\n')
+            raw = report()
+            with self.assertRaises(ValueError): audit.validate_coverage(raw, lock)
+            raw["dependencies"].append({"name": "other", "version": "1", "vulns": []})
+            audit.validate_coverage(raw, lock)
+            raw["dependencies"].append(copy.deepcopy(raw["dependencies"][0]))
+            with self.assertRaises(ValueError): audit.validate_coverage(raw, lock)
+            lock.write_text("pillow>=13\n")
+            with self.assertRaises(ValueError): audit.validate_coverage(report(), lock)
 
     def test_failed_native_check_rolls_back_only_build_environment(self):
         with tempfile.TemporaryDirectory() as directory:
