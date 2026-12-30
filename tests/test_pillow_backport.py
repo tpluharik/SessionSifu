@@ -76,7 +76,7 @@ class DownstreamBackportTests(unittest.TestCase):
             receipt.write_text("synthetic receipt")
             link = root / policy.RECEIPT_NAME
             link.symlink_to(receipt)
-            self.assertEqual(policy.checked_path(link, root, frozen=True, bundle_base=base, system="darwin"), receipt)
+            self.assertEqual(policy.checked_path(link, root, frozen=True, bundle_base=base, system="darwin"), receipt.resolve())
             with self.assertRaises(ValueError):
                 policy.checked_path(link, root, frozen=False)
             outside = Path(directory) / "outside/PIL"
