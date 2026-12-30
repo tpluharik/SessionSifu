@@ -24,10 +24,12 @@ slow-app isolation; native desktop speed and stability are not guaranteed. See
 the [restore workflow](docs/RESTORE_GUIDE.md) and
 [release verification](docs/RELEASE_3.5.38_VERIFICATION.md).
 
-Publication status (30 December 2026): 3.5.38 is not yet a published update.
-A narrowly scoped downstream Pillow backport is under validation; raw upstream
-audit findings remain visible alongside native-fix evidence. The stable release
-and signed update remain 3.5.37 until all gates pass. See the verification record.
+Publication status (30 December 2026): [3.5.38 is published](https://github.com/tpluharik/SessionSifu/releases/tag/v3.5.38).
+The signed native and portable update indexes and public downloads are verified,
+including native updater versions 3.5.34–3.5.37. Raw upstream Pillow audit findings
+remain visible alongside verified downstream-fix evidence. Snap Store publication
+is blocked by expired store credentials; Windows production publication remains
+withheld pending SignPath. See the verification record for evidence and limits.
 
 It also retains 3.5.37's background-tracking safeguards, coalesces
 busy-desktop save events into one serial queue, and avoids document-path probes
