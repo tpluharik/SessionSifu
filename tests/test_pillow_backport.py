@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import os
 import types
 import unittest
 from unittest import mock
@@ -61,6 +62,32 @@ class DownstreamBackportTests(unittest.TestCase):
                 builder.sys, "base_prefix", "/system"), mock.patch.dict(builder.os.environ, {}, clear=True):
             with self.assertRaises(ValueError):
                 builder.build_environment()
+
+    @unittest.skipIf(os.name == "nt", "Synthetic symlink layout is macOS-specific")
+    def test_frozen_macos_internal_resource_aliases_and_escape_rejection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            contents = Path(directory) / "App.app/Contents"
+            base = contents / "Frameworks"
+            root = base / "PIL"
+            resources = contents / "Resources/PIL"
+            root.mkdir(parents=True)
+            resources.mkdir(parents=True)
+            receipt = resources / policy.RECEIPT_NAME
+            receipt.write_text("synthetic receipt")
+            link = root / policy.RECEIPT_NAME
+            link.symlink_to(receipt)
+            self.assertEqual(policy.checked_path(link, root, frozen=True, bundle_base=base, system="darwin"), receipt)
+            with self.assertRaises(ValueError):
+                policy.checked_path(link, root, frozen=False)
+            outside = Path(directory) / "outside/PIL"
+            outside.mkdir(parents=True)
+            (outside / "receipt.json").write_text("not in bundle")
+            link.unlink()
+            link.symlink_to(outside / "receipt.json")
+            with self.assertRaises(ValueError):
+                policy.checked_path(link, root, frozen=True, bundle_base=base, system="darwin")
+            with self.assertRaises(ValueError):
+                policy.checked_path(root, root, frozen=True, bundle_base=base, system="darwin")
 
     def test_only_exact_known_finding_and_verified_bytes_are_fixed(self):
         self.assertEqual(audit.adjudicate(report(), proof())[0]["status"], "fixed-downstream")

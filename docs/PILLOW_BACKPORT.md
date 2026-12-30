@@ -63,6 +63,8 @@ ad-hoc signing can change native bytes: the frozen result records the actual
 extension digest, and the delivered SPDX inventory/hosted-build attestation bind
 those final bytes. The build-input receipt is retained, not falsely relabeled as
 a post-signing digest. Per-platform proof JSON is published with bundle assets.
+The verifier accepts macOS's internal Frameworks/Resources aliases only when the
+resolved file remains inside the bundle; external symlink targets remain invalid.
 
 Verification is outside normal capture/restore paths: there is no per-frame
 hashing, runtime wrapper, global math monkeypatch or scheduling change. Unchanged

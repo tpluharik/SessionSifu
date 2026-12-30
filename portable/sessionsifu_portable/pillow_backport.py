@@ -23,6 +23,29 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def checked_path(path, root, *, frozen=None, bundle_base=None, system=None):
+    """Permit PyInstaller's internal macOS aliases, never an external target."""
+    frozen = bool(getattr(sys, "frozen", False)) if frozen is None else frozen
+    path, root = Path(path), Path(root).resolve()
+    resolved = path.resolve(strict=True)
+    if not frozen:
+        if path.is_symlink() or resolved.parent != root:
+            raise ValueError("Unexpected installed Pillow file path")
+    else:
+        base = Path(bundle_base or getattr(sys, "_MEIPASS", "")).resolve(strict=True)
+        allowed = [base]
+        system = sys.platform if system is None else system
+        if system == "darwin" and base.name == "Frameworks" and base.parent.name == "Contents":
+            # Do not resolve the allowed Resources root: a symlink outside the
+            # bundle must not turn its destination into an approved root.
+            allowed.append(base.parent / "Resources")
+        if resolved.parent.name != "PIL" or not any(resolved.is_relative_to(item) for item in allowed):
+            raise ValueError("Pillow file escapes the frozen bundle")
+    if not resolved.is_file():
+        raise ValueError("Pillow proof/native path is not a regular file")
+    return resolved
+
+
 def check():
     """Check receipt, actual native bytes and upstream corner cases; child only."""
     # A missing fix must fail just this disposable child, without a core dump.
@@ -32,8 +55,8 @@ def check():
     import PIL
     from PIL import Image, ImageMath, _imagingmath
     root = Path(PIL.__file__).resolve().parent
-    receipt = root / RECEIPT_NAME
-    if receipt.is_symlink() or receipt.stat().st_size > 64 * 1024:
+    receipt = checked_path(root / RECEIPT_NAME, root)
+    if receipt.stat().st_size > 64 * 1024:
         raise ValueError("Invalid Pillow backport receipt")
     proof = json.loads(receipt.read_text(encoding="utf-8"))
     for key, expected in {"advisory": ADVISORY, "upstream_commit": UPSTREAM_COMMIT,
@@ -45,9 +68,7 @@ def check():
             raise ValueError(f"Pillow backport identity mismatch: {key}")
     if PIL.__version__ != "13.0.0":
         raise ValueError("Backport must be removed/reviewed for a new Pillow version")
-    native = Path(_imagingmath.__file__).resolve()
-    if native.parent != root or native.is_symlink():
-        raise ValueError("Unexpected Pillow math extension path")
+    native = checked_path(_imagingmath.__file__, root)
     actual = sha256(native)
     # PyInstaller performs platform relocation/ad-hoc signing. Its actual bytes
     # are tested here and bound by the delivered file inventory/attestation.
