@@ -44,6 +44,10 @@ class DependencyInputsTests(unittest.TestCase):
         self.assertIn("cryptography==50.0.2", (ROOT / "packaging/requirements.lock").read_text())
         self.assertIn("pillow==13.0.0", (ROOT / "packaging/runtime-requirements.lock").read_text())
         self.assertIn("maturin==1.16.0", inputs.render())
+        # Audit-tool fixes must not silently change the shipping application.
+        self.assertIn("filelock==4.7.0", (ROOT / "packaging/audit-requirements.in").read_text())
+        self.assertIn("filelock==4.7.0", (ROOT / "packaging/audit-requirements.lock").read_text())
+        self.assertNotIn("filelock==", (ROOT / "packaging/requirements.lock").read_text())
 
 
 if __name__ == "__main__":

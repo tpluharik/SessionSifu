@@ -71,6 +71,11 @@ findings. This is not a claim that upstream 13.0.0 has zero advisories. All othe
 findings/tool errors, and absent/changed native proof, remain release-blocking.
 The matrix and frozen bundle checks must pass before any tag/signing/publication.
 
+The first backport preflight confirmed the native fix but exposed 30 advisories
+in the auditor's existing filelock 4.2.9 dependency. Only that isolated audit-tool
+input/lock was upgraded to hash-verified stable 4.7.0; the shipping runtime locks
+were not changed. Its original strict audit remains mandatory and unsuppressed.
+
 Signed feed metadata must eventually be derived from exact attested tag
 artifacts, not the successful local rebuild. Artifact/signature/public-download
 verification remains outstanding because no tag artifacts have been published.
